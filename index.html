@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Universal App Link</title>
+<style>
+body{font-family:Arial;text-align:center;padding-top:40px;background:#111;color:#fff}
+input{width:80%;padding:10px;margin:10px;border-radius:6px;border:none}
+button{padding:10px 22px;border:none;border-radius:6px;background:#00c3ff;color:#000;font-weight:bold}
+a{color:#00ff99;word-break:break-all}
+</style>
+</head>
+<body>
+
+<h2>OpenInApp-Like Link</h2>
+
+<input type="text" id="target" placeholder="Username / Nomor / ID">
+<br>
+<button onclick="generate()">Generate</button>
+
+<p id="result"></p>
+
+<script>
+// ================= GENERATE =================
+function generate(){
+let t=document.getElementById("target").value;
+if(!t){alert("Isi target");return;}
+
+let encoded=btoa(t);
+let id=Math.random().toString(36).substring(2,8);
+
+// LINK BERSIH (NO SHORTENER)
+let link=location.origin+"/o/"+id+"#"+encoded;
+
+result.innerHTML=`Link siap pakai:<br><a href="${link}" target="_blank">${link}</a>`;
+}
+
+// ================= OPEN MODE =================
+if(location.pathname.startsWith("/o/")){
+document.body.innerHTML="";
+document.body.style.background="#fff";
+
+let encoded=location.hash.replace("#","");
+let target=atob(encoded);
+let ua=navigator.userAgent;
+
+// ===== CONFIG (INSTAGRAM) =====
+let deepLink="instagram://user?username="+target;
+let androidIntent="intent://instagram.com/_u/"+target+
+"#Intent;scheme=https;package=com.instagram.android;end";
+let web="https://instagram.com/"+target;
+let play="https://play.google.com/store/apps/details?id=com.instagram.android";
+let appstore="https://apps.apple.com/app/id389801252";
+
+// ===== ROUTING =====
+if(/Android/i.test(ua)){
+location.href=androidIntent;
+setTimeout(()=>location.href=play,1800);
+}
+else if(/iPhone|iPad|iPod/i.test(ua)){
+location.href=deepLink;
+setTimeout(()=>location.href=appstore,1800);
+}
+else{
+location.href=web;
+}
+}
+</script>
+
+</body>
+</html>
